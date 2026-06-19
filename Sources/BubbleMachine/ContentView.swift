@@ -6,7 +6,11 @@ struct ContentView: View {
     @EnvironmentObject var controller: BubbleController
 
     /// Keep a single BubbleScene alive (not recreated each access like a computed property).
-    @State private var scene = BubbleScene()
+    @State private var scene: BubbleScene = {
+        let s = BubbleScene()
+        s.scaleMode = .resizeFill
+        return s
+    }()
 
     /// SoundManager is @MainActor; using @State preserves the reference across view updates.
     @State private var soundManager = SoundManager()
