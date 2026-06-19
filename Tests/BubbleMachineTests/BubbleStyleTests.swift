@@ -39,4 +39,19 @@ final class BubbleStyleTests: XCTestCase {
             XCTAssertLessThanOrEqual(params.vy, 80)
         }
     }
+
+    func testTinyMaxDiameterDoesNotCrash() {
+        // maxDiameter=10 was causing 30...10 crash
+        let params = BubbleStyle.realisticParams(maxDiameter: 10)
+        XCTAssertGreaterThanOrEqual(params.diameter, 10)
+        XCTAssertLessThanOrEqual(params.diameter, 30)
+    }
+
+    func testSeedParams() {
+        let r = BubbleStyle.seedParams(style: .realistic)
+        XCTAssertEqual(r.diameter, 5)
+        let c = BubbleStyle.seedParams(style: .cartoon)
+        XCTAssertEqual(c.diameter, 5)
+        XCTAssertEqual(c.alpha, 1.0)
+    }
 }

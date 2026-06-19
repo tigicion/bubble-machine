@@ -75,9 +75,7 @@ struct ContentView: View {
                 let centerX = viewSize.width / 2 - 80
                 scene.spawnBigBubble(
                     at: CGPoint(x: centerX, y: 200),
-                    params: controller.currentStyle == .realistic
-                        ? BubbleStyle.realisticParams(maxDiameter: 10)
-                        : BubbleStyle.cartoonParams(maxDiameter: 10),
+                    params: BubbleStyle.seedParams(style: controller.currentStyle),
                     style: controller.currentStyle
                 )
                 soundManager.play(.blow, volume: 0.3)

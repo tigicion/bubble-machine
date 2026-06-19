@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 56;
+	objectVersion = 71;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -39,16 +39,15 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		G000 /*  */ = {
+		G000 = {
 			isa = PBXGroup;
 			children = (
-				G001 /* BubbleMachine */,
+				G001 /* Sources/BubbleMachine */,
 				G099 /* Products */,
 			);
-			name = "";
 			sourceTree = "<group>";
 		};
-		G001 /* BubbleMachine */ = {
+		G001 /* Sources/BubbleMachine */ = {
 			isa = PBXGroup;
 			children = (
 				F001 /* BubbleMachineApp.swift */,
@@ -115,7 +114,7 @@
 				en,
 				Base,
 			);
-			mainGroup = G000 /*  */;
+			mainGroup = G000;
 			productRefGroup = G099 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -158,7 +157,7 @@
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = D3J2U8MZN6;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Sources/BubbleMachine/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "吹泡泡机";
@@ -183,7 +182,7 @@
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = D3J2U8MZN6;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Sources/BubbleMachine/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "吹泡泡机";
@@ -344,7 +343,6 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
-
 	};
 	rootObject = P001 /* Project object */;
 }

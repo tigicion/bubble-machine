@@ -24,10 +24,23 @@ enum BubbleStyle {
         ("orange", 1.0, 0.6, 0.2),
     ]
 
+    static func seedParams(style: VisualStyle) -> RandomBubbleParams {
+        switch style {
+        case .realistic:
+            return RandomBubbleParams(diameter: 5, alpha: 0.5, hueShift: 0,
+                                       highlightStrength: 0.7, vx: 0, vy: 0, colorName: "")
+        case .cartoon:
+            let color = cartoonColors.randomElement()!
+            return RandomBubbleParams(diameter: 5, alpha: 1.0, hueShift: 0,
+                                       highlightStrength: 0.8, vx: 0, vy: 0, colorName: color.name)
+        }
+    }
+
     static func realisticParams(maxDiameter: CGFloat) -> RandomBubbleParams {
         let minD: CGFloat = maxDiameter <= 80 ? 30 : 10
+        let safeMax = max(maxDiameter, minD)
         return RandomBubbleParams(
-            diameter: CGFloat.random(in: minD...maxDiameter),
+            diameter: CGFloat.random(in: minD...safeMax),
             alpha: CGFloat.random(in: 0.3...0.7),
             hueShift: CGFloat.random(in: -0.1...0.1),
             highlightStrength: CGFloat.random(in: 0.5...1.0),
@@ -39,9 +52,10 @@ enum BubbleStyle {
 
     static func cartoonParams(maxDiameter: CGFloat) -> RandomBubbleParams {
         let minD: CGFloat = maxDiameter <= 80 ? 30 : 10
+        let safeMax = max(maxDiameter, minD)
         let color = cartoonColors.randomElement()!
         return RandomBubbleParams(
-            diameter: CGFloat.random(in: minD...maxDiameter),
+            diameter: CGFloat.random(in: minD...safeMax),
             alpha: 1.0,
             hueShift: 0,
             highlightStrength: 0.8,

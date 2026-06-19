@@ -223,7 +223,7 @@ final class BubbleNode: SKNode {
     }
 
     func updateGrowth(progress: CGFloat, maxDiameter: CGFloat) {
-        let size = max(params.diameter, maxDiameter * progress)
+        let size = maxDiameter * progress
         let texture = SKTexture(image: Self.renderBubble(
             params: RandomBubbleParams(
                 diameter: size,
