@@ -1,7 +1,6 @@
 import SwiftUI
 import SpriteKit
 
-@available(macOS 12.0, *)
 struct ContentView: View {
     @EnvironmentObject var controller: BubbleController
 

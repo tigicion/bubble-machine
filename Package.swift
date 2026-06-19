@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "BubbleMachine",
-    platforms: [.iOS("17.0"), .macOS("11.0")],
+    platforms: [.iOS("17.0"), .macOS("14.0")],
     products: [
         .executable(name: "BubbleMachine", targets: ["BubbleMachine"])
     ],
