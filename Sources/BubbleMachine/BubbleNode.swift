@@ -90,9 +90,9 @@ final class BubbleNode: SKNode {
 
         // 1. Base radial gradient (white center -> light blue edge)
         let colors = [
-            cgGray(1.0, alpha: baseAlpha * 0.3),
-            cgRGB(0.6, 0.85, 1.0, alpha: baseAlpha * 0.5),
-            cgRGB(0.4, 0.7, 1.0, alpha: baseAlpha * 0.6),
+            cgGray(1.0, alpha: baseAlpha * 0.6),
+            cgRGB(0.6, 0.85, 1.0, alpha: baseAlpha * 0.8),
+            cgRGB(0.4, 0.7, 1.0, alpha: baseAlpha),
         ] as CFArray
         let locations: [CGFloat] = [0.0, 0.6, 1.0]
         if let gradient = CGGradient(
@@ -113,7 +113,7 @@ final class BubbleNode: SKNode {
         // 2. Iridescent rainbow overlay
         let hue = 0.55 + params.hueShift
         let iridescentColors = stride(from: 0.0, through: 1.0, by: 0.1).map { t -> CGColor in
-            cgHSB(h: hue + t * 0.15, s: 0.5, b: 1.0, alpha: baseAlpha * 0.15)
+            cgHSB(h: hue + t * 0.15, s: 0.5, b: 1.0, alpha: baseAlpha * 0.3)
         }
         if let iriGrad = CGGradient(
             colorsSpace: CGColorSpaceCreateDeviceRGB(),
@@ -134,7 +134,7 @@ final class BubbleNode: SKNode {
         }
 
         // 3. Rim light (thin white ring at edge)
-        cg.setStrokeColor(cgGray(1.0, alpha: baseAlpha * params.highlightStrength * 0.4))
+        cg.setStrokeColor(cgGray(1.0, alpha: baseAlpha * params.highlightStrength * 0.7))
         cg.setLineWidth(2)
         cg.strokeEllipse(in: rect.insetBy(dx: 1, dy: 1))
 
@@ -143,7 +143,7 @@ final class BubbleNode: SKNode {
             x: cx - r * 0.35, y: cy - r * 0.65,
             width: r * 0.5, height: r * 0.35
         )
-        cg.setFillColor(cgGray(1.0, alpha: baseAlpha * params.highlightStrength * 0.6))
+        cg.setFillColor(cgGray(1.0, alpha: baseAlpha * params.highlightStrength * 0.8))
         cg.fillEllipse(in: highlightRect)
     }
 

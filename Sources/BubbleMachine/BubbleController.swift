@@ -10,10 +10,11 @@ final class BubbleController: ObservableObject {
         }
     }
     @Published var currentStyle: VisualStyle = .realistic
+    @Published var isCrazyMode = false
     @Published var shouldSpawnSmall = false
 
     private let growthRate: CGFloat = 0.4  // per second
-    let maxBigDiameter: CGFloat = 200
+    let maxBigDiameter: CGFloat = 500
 
     func startBigBubble() {
         guard !isBlowingBig else { return }
@@ -39,6 +40,10 @@ final class BubbleController: ObservableObject {
 
     func toggleStyle() {
         currentStyle = (currentStyle == .realistic) ? .cartoon : .realistic
+    }
+
+    func toggleCrazyMode() {
+        isCrazyMode.toggle()
     }
 
     func tick(deltaTime: TimeInterval) {

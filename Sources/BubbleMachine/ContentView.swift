@@ -20,7 +20,8 @@ struct ContentView: View {
     var body: some View {
         GeometryReader { geometry in
             ZStack {
-                // SpriteKit scene - full screen background
+                // SpriteKit scene - full screen background.
+                // Bubble popping is handled by scene's native UIKit touches.
                 SpriteView(scene: scene, options: [.allowsTransparency])
                     .ignoresSafeArea()
 
@@ -30,6 +31,7 @@ struct ContentView: View {
                         Spacer()
                         Button(action: {
                             controller.toggleStyle()
+                            scene.clearAllBubbles()
                         }) {
                             Image(systemName: controller.currentStyle == .realistic
                                 ? "eye" : "circle.fill")
@@ -40,6 +42,13 @@ struct ContentView: View {
                         }
                         .padding(.trailing, 20)
                         .padding(.top, 60)
+                    }
+                    Spacer()
+                    // Crazy mode button - right edge, middle
+                    HStack {
+                        Spacer()
+                        crazyModeButton
+                            .padding(.trailing, 8)
                     }
                     Spacer()
                 }
@@ -66,7 +75,7 @@ struct ContentView: View {
     // MARK: - Big Bubble Button (long press to grow, release to launch)
 
     private var bigBubbleButton: some View {
-        let longPress = LongPressGesture(minimumDuration: 0.05)
+        let pressGesture = DragGesture(minimumDistance: 0)
             .onChanged { _ in
                 guard !controller.isBlowingBig else { return }
                 controller.startBigBubble()
@@ -99,16 +108,20 @@ struct ContentView: View {
                     .foregroundColor(.white)
             )
             .shadow(radius: 5)
-            .gesture(longPress)
+            .simultaneousGesture(pressGesture)
     }
 
     // MARK: - Small Bubble Button (hold to rapid-fire small bubbles)
 
     private var smallBubbleButton: some View {
-        let longPress = LongPressGesture(minimumDuration: 0.05)
+        let pressGesture = DragGesture(minimumDistance: 0)
             .onChanged { _ in
                 guard !controller.isBlowingSmall else { return }
                 controller.startSmallBubbles()
+                // Instant feedback: spawn one visible bubble immediately
+                let pos = CGPoint(x: viewSize.width / 2 + 80, y: 200)
+                scene.spawnSmallBubble(at: pos, style: controller.currentStyle)
+                soundManager.play(.smallPop, volume: 0.6)
             }
             .onEnded { _ in
                 controller.stopSmallBubbles()
@@ -131,6 +144,35 @@ struct ContentView: View {
                 .foregroundColor(.white.opacity(0.8))
             )
             .shadow(radius: 5)
-            .gesture(longPress)
+            .simultaneousGesture(pressGesture)
+    }
+
+    // MARK: - Crazy Mode Button (tap to unleash massive bubbles from right edge)
+
+    private var crazyModeButton: some View {
+        Button(action: {
+            controller.toggleCrazyMode()
+        }) {
+            ZStack {
+                Circle()
+                    .fill(controller.isCrazyMode
+                        ? AnyShapeStyle(
+                            LinearGradient(
+                                colors: [.red, .orange, .yellow, .green, .blue, .purple],
+                                startPoint: .topLeading, endPoint: .bottomTrailing
+                            )
+                        )
+                        : AnyShapeStyle(.ultraThinMaterial)
+                    )
+                    .frame(width: 60, height: 60)
+                Image(systemName: controller.isCrazyMode
+                    ? "sparkles"
+                    : "sparkle")
+                    .font(.title2)
+                    .foregroundColor(controller.isCrazyMode ? .white : .primary)
+                    .symbolEffect(.pulse, isActive: controller.isCrazyMode)
+            }
+        }
+        .shadow(radius: controller.isCrazyMode ? 10 : 3)
     }
 }

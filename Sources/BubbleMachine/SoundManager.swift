@@ -9,10 +9,25 @@ enum BubbleSound {
 
 @MainActor
 final class SoundManager {
-    private let engine = AVAudioEngine()
+    /// Disabled on simulator: AVAudioEngine.start() calls into audio HAL
+    /// which may not be present, and throws an NSException (uncatchable in Swift).
+    #if targetEnvironment(simulator)
+    private let audioDisabled = true
+    #else
+    private let audioDisabled = false
+    #endif
+
+    private var engine: AVAudioEngine?
+    private var engineFailed = false
     private var buffers: [BubbleSound: AVAudioPCMBuffer] = [:]
 
     func preloadAll() {
+        guard !audioDisabled else { return }
+        #if os(iOS)
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.playback, mode: .default)
+        try? session.setActive(true)
+        #endif
         buffers[.blow] = generateTone(frequency: 220, duration: 0.5, waveform: .sine, fadeIn: 0.1)
         buffers[.release] = generateTone(frequency: 440, duration: 0.08, waveform: .sine, fadeIn: 0)
         buffers[.pop] = generatePop()
@@ -20,10 +35,34 @@ final class SoundManager {
     }
 
     func play(_ sound: BubbleSound, volume: Float = 1.0) {
+        guard !audioDisabled else { return }
         guard let buffer = buffers[sound] else { return }
+        if engineFailed { return }
+
+        if engine == nil {
+            let eng = AVAudioEngine()
+            engine = eng
+        }
+        guard let eng = engine else { return }
+
         let player = AVAudioPlayerNode()
-        engine.attach(player)
-        engine.connect(player, to: engine.mainMixerNode, format: buffer.format)
+        eng.attach(player)
+        eng.connect(player, to: eng.mainMixerNode, format: buffer.format)
+
+        if !eng.isRunning {
+            // startAndReturnError: may throw NSException on simulators without audio HAL,
+            // which Swift cannot catch — we guard with targetEnvironment(simulator) above.
+            do {
+                try eng.start()
+            } catch {
+                print("[SoundManager] engine start failed: \(error)")
+                eng.detach(player)
+                engineFailed = true
+                engine = nil
+                return
+            }
+        }
+
         player.volume = volume
         player.scheduleBuffer(buffer, at: nil, options: .interrupts, completionHandler: nil)
         player.play()
@@ -31,8 +70,8 @@ final class SoundManager {
         // auto-detach after playback
         let delay = Double(buffer.frameLength) / buffer.format.sampleRate + 0.1
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
-            guard let self else { return }
-            engine.detach(player)
+            guard let self, let eng = self.engine else { return }
+            eng.detach(player)
         }
     }
 

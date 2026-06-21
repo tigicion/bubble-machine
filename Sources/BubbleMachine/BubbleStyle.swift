@@ -27,11 +27,11 @@ enum BubbleStyle {
     static func seedParams(style: VisualStyle) -> RandomBubbleParams {
         switch style {
         case .realistic:
-            return RandomBubbleParams(diameter: 5, alpha: 0.5, hueShift: 0,
+            return RandomBubbleParams(diameter: 30, alpha: 0.85, hueShift: 0,
                                        highlightStrength: 0.7, vx: 0, vy: 0, colorName: "")
         case .cartoon:
             let color = cartoonColors.randomElement()!
-            return RandomBubbleParams(diameter: 5, alpha: 1.0, hueShift: 0,
+            return RandomBubbleParams(diameter: 30, alpha: 1.0, hueShift: 0,
                                        highlightStrength: 0.8, vx: 0, vy: 0, colorName: color.name)
         }
     }
@@ -41,7 +41,7 @@ enum BubbleStyle {
         let safeMax = max(maxDiameter, minD)
         return RandomBubbleParams(
             diameter: CGFloat.random(in: minD...safeMax),
-            alpha: CGFloat.random(in: 0.3...0.7),
+            alpha: CGFloat.random(in: 0.6...0.95),
             hueShift: CGFloat.random(in: -0.1...0.1),
             highlightStrength: CGFloat.random(in: 0.5...1.0),
             vx: CGFloat.random(in: -30...30),

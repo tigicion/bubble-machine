@@ -6,6 +6,7 @@ final class BubbleControllerTests: XCTestCase {
         let ctrl = BubbleController()
         XCTAssertFalse(ctrl.isBlowingBig)
         XCTAssertFalse(ctrl.isBlowingSmall)
+        XCTAssertFalse(ctrl.isCrazyMode)
         XCTAssertEqual(ctrl.bigBubbleProgress, 0)
         XCTAssertEqual(ctrl.currentStyle, .realistic)
     }
@@ -68,5 +69,14 @@ final class BubbleControllerTests: XCTestCase {
         XCTAssertEqual(ctrl.bigBubbleProgress, 1.0)  // clamped
         ctrl.bigBubbleProgress = -0.2
         XCTAssertEqual(ctrl.bigBubbleProgress, 0.0)  // clamped
+    }
+
+    func testCrazyModeToggle() {
+        let ctrl = BubbleController()
+        XCTAssertFalse(ctrl.isCrazyMode)
+        ctrl.toggleCrazyMode()
+        XCTAssertTrue(ctrl.isCrazyMode)
+        ctrl.toggleCrazyMode()
+        XCTAssertFalse(ctrl.isCrazyMode)
     }
 }

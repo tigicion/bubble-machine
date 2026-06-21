@@ -7,7 +7,7 @@ final class BubbleStyleTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(params.diameter, 30)
         XCTAssertLessThanOrEqual(params.diameter, 80)
         XCTAssertGreaterThanOrEqual(params.alpha, 0.3)
-        XCTAssertLessThanOrEqual(params.alpha, 0.7)
+        XCTAssertLessThanOrEqual(params.alpha, 0.95)
         XCTAssertGreaterThanOrEqual(params.hueShift, -0.1)
         XCTAssertLessThanOrEqual(params.hueShift, 0.1)
         XCTAssertGreaterThanOrEqual(params.highlightStrength, 0.5)
@@ -49,9 +49,9 @@ final class BubbleStyleTests: XCTestCase {
 
     func testSeedParams() {
         let r = BubbleStyle.seedParams(style: .realistic)
-        XCTAssertEqual(r.diameter, 5)
+        XCTAssertEqual(r.diameter, 30)
         let c = BubbleStyle.seedParams(style: .cartoon)
-        XCTAssertEqual(c.diameter, 5)
+        XCTAssertEqual(c.diameter, 30)
         XCTAssertEqual(c.alpha, 1.0)
     }
 }

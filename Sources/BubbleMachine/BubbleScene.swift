@@ -13,6 +13,8 @@ final class BubbleScene: SKScene {
     private var bigBubble: BubbleNode?
     private var smallSpawnTimer: TimeInterval = 0
     private let smallSpawnInterval: TimeInterval = 1.0 / 4.0
+    private var crazySpawnTimer: TimeInterval = 0
+    private let crazySpawnInterval: TimeInterval = 1.0 / 30.0  // ~30 bursts/sec
     private var lastUpdateTime: TimeInterval?
 
     // MARK: - Setup
@@ -96,7 +98,8 @@ final class BubbleScene: SKScene {
 
     func releaseBigBubble(progress: CGFloat) {
         guard let bubble = bigBubble, let ctrl = controller else { return }
-        bubble.updateGrowth(progress: progress, maxDiameter: ctrl.maxBigDiameter)
+        let clampedProgress = max(progress, 0.15)  // ensure minimum visible size
+        bubble.updateGrowth(progress: clampedProgress, maxDiameter: ctrl.maxBigDiameter)
 
         let body = SKPhysicsBody(circleOfRadius: bubble.diameter / 2)
         body.affectedByGravity = false
@@ -136,6 +139,38 @@ final class BubbleScene: SKScene {
         soundManager?.play(.smallPop, volume: 0.6)
     }
 
+    func spawnCrazyBubble(at position: CGPoint, style: VisualStyle) {
+        // Large variety: diameters 20–150, shooting left with chaos
+        let diameter = CGFloat.random(in: 20...150)
+        let alpha: CGFloat = style == .realistic
+            ? CGFloat.random(in: 0.5...0.95)
+            : 1.0
+        let params = RandomBubbleParams(
+            diameter: diameter,
+            alpha: alpha,
+            hueShift: CGFloat.random(in: -0.15...0.15),
+            highlightStrength: CGFloat.random(in: 0.5...1.0),
+            vx: CGFloat.random(in: -200...(-40)),
+            vy: CGFloat.random(in: -60...120),
+            colorName: style == .cartoon
+                ? BubbleStyle.cartoonColors.randomElement()!.name
+                : ""
+        )
+        let node = BubbleNode(params: params, style: style)
+        node.position = position
+        addChild(node)
+
+        let body = SKPhysicsBody(circleOfRadius: node.diameter / 2)
+        body.affectedByGravity = false
+        body.linearDamping = 0
+        body.friction = 0
+        body.restitution = 0.8
+        body.velocity = CGVector(dx: params.vx, dy: params.vy)
+        body.categoryBitMask = 1
+        body.contactTestBitMask = 0
+        node.physicsBody = body
+    }
+
     // MARK: - Update loop
 
     override func update(_ currentTime: TimeInterval) {
@@ -156,6 +191,24 @@ final class BubbleScene: SKScene {
             bubble.updateGrowth(progress: ctrl.bigBubbleProgress, maxDiameter: ctrl.maxBigDiameter)
         }
 
+        // Crazy mode: massive spawns from right edge
+        if ctrl.isCrazyMode {
+            crazySpawnTimer += deltaTime
+            let burstsPerFrame = Int(crazySpawnTimer / crazySpawnInterval)
+            if burstsPerFrame > 0 {
+                crazySpawnTimer = crazySpawnTimer.truncatingRemainder(dividingBy: crazySpawnInterval)
+                for _ in 0..<min(burstsPerFrame, 5) {
+                    let y = CGFloat.random(in: 60...size.height - 60)
+                    let pos = CGPoint(x: size.width - 10, y: y)
+                    // Randomize style for variety
+                    let style: VisualStyle = Bool.random() ? .realistic : .cartoon
+                    spawnCrazyBubble(at: pos, style: style)
+                }
+            }
+        } else {
+            crazySpawnTimer = 0
+        }
+
         // Small bubble spawning
         if ctrl.isBlowingSmall {
             smallSpawnTimer += deltaTime
@@ -168,9 +221,14 @@ final class BubbleScene: SKScene {
             smallSpawnTimer = 0
         }
 
-        // Cleanup off-screen bubbles
-        for node in children where node.name == "bubble" && node.position.y > size.height + 50 {
-            node.removeFromParent()
+        // Cleanup off-screen bubbles — all four edges
+        let margin: CGFloat = 100
+        for node in children where node.name == "bubble" {
+            let p = node.position
+            if p.x < -margin || p.x > size.width + margin
+                || p.y < -margin || p.y > size.height + margin {
+                node.removeFromParent()
+            }
         }
 
         // Edge bouncing for all bubbles
@@ -198,7 +256,19 @@ final class BubbleScene: SKScene {
     }
     #endif
 
-    private func handleTap(at location: CGPoint) {
+    // MARK: - Clear all bubbles
+
+    func clearAllBubbles() {
+        bigBubble?.removeFromParent()
+        bigBubble = nil
+        for node in children where node.name == "bubble" {
+            node.removeFromParent()
+        }
+    }
+
+    // MARK: - Tap handling
+
+    func handleTap(at location: CGPoint) {
         let hitNodes = nodes(at: location)
         let hit = hitNodes.first { $0.name == "bubble" } as? BubbleNode
             ?? hitNodes.compactMap { $0.parent }.first { $0.name == "bubble" } as? BubbleNode
